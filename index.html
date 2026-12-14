@@ -5,7 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#f5eee5">
-<title>Vinted Business Assistant</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon.svg" type="image/svg+xml">
+<meta name="mobile-web-app-capable" content="yes">
+  <title>Vinted Business Assistant</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f7f3ed;color:#292521;font-family:Arial,sans-serif}
@@ -208,6 +211,14 @@ if(!unique.includes(tag))unique.push(tag);
 tagresult.textContent=unique.join(' ');
 }
 render();
+</script>
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .catch(error => console.error("Service Worker:", error));
+  });
+}
 </script>
 </body>
 </html>
