@@ -9,34 +9,134 @@
 <link rel="icon" href="./icon.svg" type="image/svg+xml">
 <meta name="mobile-web-app-capable" content="yes">
   <title>Vinted Business Assistant</title>
-<style>
+<
 *{box-sizing:border-box}
-body{margin:0;background:#f7f3ed;color:#292521;font-family:Arial,sans-serif}
-header{background:#292521;color:white;padding:23px 18px}
+body{
+  margin:0;
+  background:#f3f4f4;
+  color:#242424;
+  font-family:Arial,sans-serif;
+}
+header{
+  background:#242424;
+  color:#fff;
+  padding:23px 18px;
+}
 header h1{margin:0;font-size:23px}
-header p{color:#e8b39c;margin:7px 0 0;font-size:13px}
-nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:7px;position:sticky;top:0;z-index:5}
-nav button{border:0;background:#f1ece5;padding:11px 14px;border-radius:20px;white-space:nowrap;font-weight:bold}
-nav button.active{background:#d77d59;color:white}
-main{padding:16px;max-width:850px;margin:auto}
+header p{color:#d0d0d0;margin:7px 0 0;font-size:13px}
+nav{
+  display:flex;
+  overflow-x:auto;
+  background:#fff;
+  padding:10px;
+  gap:7px;
+  position:sticky;
+  top:0;
+  z-index:5;
+  box-shadow:0 2px 8px #0000000a;
+}
+nav button{
+  border:0;
+  background:#ededed;
+  color:#333;
+  padding:11px 14px;
+  border-radius:20px;
+  white-space:nowrap;
+  font-weight:bold;
+}
+nav button.active{
+  background:#292929;
+  color:#fff;
+}
+main{
+  padding:16px;
+  max-width:850px;
+  margin:auto;
+}
 section{display:none}
 section.active{display:block}
-h2{font-size:21px}
-.card{background:white;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 3px 14px #00000008}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.stat{background:#fff;border-radius:13px;padding:16px}
+h2{font-size:21px;color:#242424}
+.card{
+  background:#fff;
+  border:1px solid #e8e8e8;
+  border-radius:15px;
+  padding:17px;
+  margin:12px 0;
+  box-shadow:0 3px 14px #00000008;
+}
+.stats{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.stat{
+  background:#fff;
+  border:1px solid #e8e8e8;
+  border-radius:13px;
+  padding:16px;
+}
 .stat small{color:#777}
-.stat strong{display:block;font-size:23px;margin-top:8px;color:#c87350}
-input,textarea,select{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #ded8d0;border-radius:9px;background:#fff;font-size:15px}
+.stat strong{
+  display:block;
+  font-size:23px;
+  margin-top:8px;
+  color:#292929;
+}
+input,textarea,select{
+  width:100%;
+  padding:12px;
+  margin:6px 0 13px;
+  border:1px solid #d8d8d8;
+  border-radius:9px;
+  background:#fff;
+  color:#242424;
+  font-size:15px;
+}
+input:focus,textarea:focus,select:focus{
+  outline:2px solid #999;
+  border-color:#777;
+}
 label{font-size:13px;font-weight:bold}
-.action{background:#ce7957;color:white;border:0;border-radius:9px;padding:13px 17px;font-weight:bold;width:100%;margin:5px 0}
-.secondary{background:#eee7df;color:#39332e}
-.item{border-bottom:1px solid #eee;padding:12px 0}
+.action{
+  background:#292929;
+  color:#fff;
+  border:0;
+  border-radius:9px;
+  padding:13px 17px;
+  font-weight:bold;
+  width:100%;
+  margin:5px 0;
+}
+.action.secondary{
+  background:#e9e9e9;
+  color:#292929;
+}
+.item{
+  border-bottom:1px solid #eee;
+  padding:12px 0;
+}
 .item strong{display:block}
-.tagoutput{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1eb;padding:12px;border-radius:9px;font-size:13px}
-.muted{color:#777;font-size:13px;line-height:1.5}
-footer{text-align:center;color:#888;padding:25px;font-size:12px}
-</style>
+.tagoutput{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  background:#f0f0f0;
+  color:#242424;
+  padding:12px;
+  border-radius:9px;
+  font-size:13px;
+}
+.muted{
+  color:#777;
+  font-size:13px;
+  line-height:1.5;
+}
+footer{
+  text-align:center;
+  color:#888;
+  padding:25px;
+  font-size:12px;
+}
+
 </head>
 <body>
 <header>
@@ -236,7 +336,132 @@ if(!unique.includes(tag))unique.push(tag);
 tagresult.textContent=unique.join(' ');
           }
 }
-render();
+
+function makeTags(){
+  const title = document.getElementById('htitle').value.trim();
+
+  if(!title){
+    alert('Écris le titre de ton vêtement.');
+    return;
+  }
+
+  const normalize = value => value
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g,'')
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g,'');
+
+  const blocked = new Set([
+    'vinted','france','allemagne','germany','espagne',
+    'spain','italie','italy','portugal','paysbas',
+    'netherlands','holland'
+  ]);
+
+  const stopWords = new Set([
+    'de','du','des','la','le','les','un','une','et',
+    'a','au','aux','en','pour','avec','sur','mon',
+    'ma','mes','taille','appuie','generer','genere',
+    'hashtags','hashtag','article','s','m','l','xl',
+    'xxl'
+  ]);
+
+  const titleWords = [...new Set(
+    title.split(/[^a-zA-ZÀ-ÿ0-9]+/)
+      .map(normalize)
+      .filter(word =>
+        word.length > 1 &&
+        !blocked.has(word) &&
+        !stopWords.has(word)
+      )
+  )];
+
+  const used = new Set();
+
+  function makeGroup(primary, fallback, count){
+    const result = [];
+
+    for(const word of [...primary,...fallback]){
+      const tag = '#'+normalize(word);
+
+      if(
+        tag.length > 1 &&
+        !blocked.has(tag.slice(1)) &&
+        !used.has(tag)
+      ){
+        used.add(tag);
+        result.push(tag);
+      }
+
+      if(result.length === count) break;
+    }
+
+    return result;
+  }
+
+  const french = makeGroup(titleWords,[
+    'vetement','mode','style','look','tenue','chic',
+    'tendance','secondemain','garderobe','confortable',
+    'elegant','vintage','collection','maille','tricot',
+    'haut','dressing','occasion','classique','moderne',
+    'piece','habillement','casual','quotidien'
+  ],20);
+
+  const german = makeGroup([],[
+    'pullover','kleidung','damemode','strickmode',
+    'gebraucht','garderobenstil','bequem','modisch',
+    'oberteil','kleiderlook','modebewusst','strickkleidung'
+  ],10);
+
+  const spanish = makeGroup([],[
+    'sueter','ropa','moda','estilo','conjunto',
+    'segundamano','armario','comodo','elegante',
+    'tendencia','prendas','vestuario'
+  ],10);
+
+  const italian = makeGroup([],[
+    'maglione','abbigliamento','moda','stile',
+    'completo','secondamano','guardaroba','comodo',
+    'elegante','tendenza','maglieria','vestiti'
+  ],10);
+
+  const portuguese = makeGroup([],[
+    'camisola','vestuario','malharia','segundamao',
+    'guardaroupa','confortavel','macio','feminino',
+    'pecas','visual','roupas','elegancia'
+  ],10);
+
+  const dutch = makeGroup([],[
+    'trui','kleding','tweedehands','kledingkast',
+    'comfortabel','modieus','gebreid','bovenstuk',
+    'stijlvol','damestrui','zacht','kledingstijl'
+  ],10);
+
+  const english = makeGroup([],[
+    'sweater','clothing','fashion','thrifted',
+    'wardrobe','knitwear','cozy','timeless',
+    'garment','streetwear','preloved','outfit'
+  ],10);
+
+  const all = [
+    ...french,
+    ...german,
+    ...spanish,
+    ...italian,
+    ...portuguese,
+    ...dutch,
+    ...english
+  ];
+
+  if(all.length !== 80 || new Set(all).size !== 80){
+    alert('La génération a rencontré un problème. Essaie un autre titre.');
+    return;
+  }
+
+  document.getElementById('tagresult').textContent =
+    all.join(' ');
+}
+
+  render();
 </script>
 <script>
 if ("serviceWorker" in navigator) {
