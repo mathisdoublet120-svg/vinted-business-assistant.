@@ -1,0 +1,213 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f5eee5">
+<title>Vinted Business Assistant</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f7f3ed;color:#292521;font-family:Arial,sans-serif}
+header{background:#292521;color:white;padding:23px 18px}
+header h1{margin:0;font-size:23px}
+header p{color:#e8b39c;margin:7px 0 0;font-size:13px}
+nav{display:flex;overflow-x:auto;background:white;padding:10px;gap:7px;position:sticky;top:0;z-index:5}
+nav button{border:0;background:#f1ece5;padding:11px 14px;border-radius:20px;white-space:nowrap;font-weight:bold}
+nav button.active{background:#d77d59;color:white}
+main{padding:16px;max-width:850px;margin:auto}
+section{display:none}
+section.active{display:block}
+h2{font-size:21px}
+.card{background:white;border-radius:15px;padding:17px;margin:12px 0;box-shadow:0 3px 14px #00000008}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#fff;border-radius:13px;padding:16px}
+.stat small{color:#777}
+.stat strong{display:block;font-size:23px;margin-top:8px;color:#c87350}
+input,textarea,select{width:100%;padding:12px;margin:6px 0 13px;border:1px solid #ded8d0;border-radius:9px;background:#fff;font-size:15px}
+label{font-size:13px;font-weight:bold}
+.action{background:#ce7957;color:white;border:0;border-radius:9px;padding:13px 17px;font-weight:bold;width:100%;margin:5px 0}
+.secondary{background:#eee7df;color:#39332e}
+.item{border-bottom:1px solid #eee;padding:12px 0}
+.item strong{display:block}
+.tagoutput{white-space:pre-wrap;overflow-wrap:anywhere;background:#f5f1eb;padding:12px;border-radius:9px;font-size:13px}
+.muted{color:#777;font-size:13px;line-height:1.5}
+footer{text-align:center;color:#888;padding:25px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<h1>VINTED BUSINESS</h1>
+<p>Ton assistant personnel de revente</p>
+</header>
+<nav>
+<button class="active" onclick="show('home',this)">Accueil</button>
+<button onclick="show('stock',this)">Mon stock</button>
+<button onclick="show('annonce',this)">Annonces</button>
+<button onclick="show('hashtags',this)">Hashtags</button>
+<button onclick="show('calcul',this)">Rentabilité</button>
+</nav>
+<main>
+<section id="home" class="active">
+<h2>Tableau de bord</h2>
+<div class="stats">
+<div class="stat"><small>Articles en stock</small><strong id="count">0</strong></div>
+<div class="stat"><small>Investissement</small><strong id="invest">0 €</strong></div>
+<div class="stat"><small>Chiffre d'affaires</small><strong id="sales">0 €</strong></div>
+<div class="stat"><small>Bénéfice réalisé</small><strong id="profit">0 €</strong></div>
+</div>
+<div class="card">
+<h3>Bienvenue dans ton business</h3>
+<p class="muted">Centralise tes vêtements, prépare tes annonces et suis tes bénéfices depuis une seule application.</p>
+</div>
+<div class="card">
+<h3>Derniers articles</h3>
+<div id="recent" class="muted">Aucun article enregistré.</div>
+</div>
+</section>
+
+<section id="stock">
+<h2>Gestion du stock</h2>
+<div class="card">
+<h3>Ajouter un vêtement</h3>
+<label>Nom de l'article</label>
+<input id="sname" placeholder="Ex : Pull col camionneur">
+<label>Marque</label>
+<input id="brand" placeholder="Marque">
+<label>Taille</label>
+<input id="size" placeholder="Ex : S">
+<label>Prix d'achat (€)</label>
+<input id="buy" type="number" step="0.01" placeholder="0">
+<label>Prix de vente prévu (€)</label>
+<input id="sell" type="number" step="0.01" placeholder="0">
+<label>Statut</label>
+<select id="status"><option>En stock</option><option>En ligne</option><option>Vendu</option></select>
+<button class="action" onclick="addItem()">Ajouter au stock</button>
+</div>
+<div class="card">
+<h3>Mes articles</h3>
+<div id="items"></div>
+</div>
+</section>
+
+<section id="annonce">
+<h2>Création d'annonce</h2>
+<div class="card">
+<label>Article</label>
+<input id="aname" placeholder="Ex : Sweat à capuche">
+<label>Marque</label>
+<input id="abrand" placeholder="Marque">
+<label>Taille</label>
+<input id="asize" placeholder="Taille">
+<label>État</label>
+<select id="condition"><option>Très bon état</option><option>Neuf avec étiquette</option><option>Neuf sans étiquette</option><option>Bon état</option><option>État satisfaisant</option></select>
+<label>Couleur</label>
+<input id="color" placeholder="Couleur">
+<label>Description complémentaire</label>
+<textarea id="details" rows="3" placeholder="Détails, matière, coupe..."></textarea>
+<button class="action" onclick="makeAd()">Créer mon annonce</button>
+<div id="adresult" class="tagoutput"></div>
+<button class="action secondary" onclick="copyText('adresult')">Copier l'annonce</button>
+</div>
+</section>
+
+<section id="hashtags">
+<h2>Générateur de hashtags</h2>
+<div class="card">
+<p class="muted">Génère 80 hashtags répartis en 7 langues. Indique uniquement les marques présentes dans le titre.</p>
+<label>Titre de l'article</label>
+<input id="htitle" placeholder="Ex : Pull noir col camionneur taille S">
+<button class="action" onclick="makeTags()">Générer 80 hashtags</button>
+<div id="tagresult" class="tagoutput"></div>
+<button class="action secondary" onclick="copyText('tagresult')">Copier les hashtags</button>
+</div>
+</section>
+
+<section id="calcul">
+<h2>Calcul de rentabilité</h2>
+<div class="card">
+<label>Prix d'achat (€)</label>
+<input id="cbuy" type="number" placeholder="20">
+<label>Prix de vente (€)</label>
+<input id="csell" type="number" placeholder="50">
+<label>Frais supplémentaires (€)</label>
+<input id="fees" type="number" placeholder="0">
+<button class="action" onclick="calculate()">Calculer mon bénéfice</button>
+<h3 id="result">Bénéfice : 0 €</h3>
+<p class="muted">Calcul indicatif : prix de vente moins achat et frais saisis.</p>
+</div>
+</section>
+</main>
+<footer>VINTED BUSINESS ASSISTANT · Version 1.0</footer>
+<script>
+let stock=JSON.parse(localStorage.getItem('vb_stock')||'[]');
+function show(id,btn){
+document.querySelectorAll('section').forEach(x=>x.classList.remove('active'));
+document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+btn.classList.add('active');
+}
+function save(){localStorage.setItem('vb_stock',JSON.stringify(stock));render()}
+function addItem(){
+let name=document.getElementById('sname').value.trim();
+if(!name){alert('Indique le nom de l’article.');return}
+stock.push({name,brand:brand.value,size:size.value,buy:+buy.value||0,sell:+sell.value||0,status:status.value});
+save();
+['sname','brand','size','buy','sell'].forEach(id=>document.getElementById(id).value='');
+alert('Article ajouté !');
+}
+function render(){
+items.innerHTML=stock.length?stock.map((x,i)=>`<div class="item"><strong>${esc(x.name)}</strong><span class="muted">${esc(x.brand)} · Taille ${esc(x.size)} · Achat ${x.buy} € · Vente ${x.sell} € · ${esc(x.status)}</span><button class="action secondary" onclick="removeItem(${i})">Supprimer</button></div>`).join(''):'Aucun article enregistré.';
+count.textContent=stock.filter(x=>x.status!=='Vendu').length;
+invest.textContent=stock.reduce((a,x)=>a+x.buy,0).toFixed(2)+' €';
+sales.textContent=stock.filter(x=>x.status==='Vendu').reduce((a,x)=>a+x.sell,0).toFixed(2)+' €';
+profit.textContent=stock.filter(x=>x.status==='Vendu').reduce((a,x)=>a+x.sell-x.buy,0).toFixed(2)+' €';
+recent.innerHTML=stock.slice(-3).map(x=>esc(x.name)).join('<br>')||'Aucun article enregistré.';
+}
+function removeItem(i){if(confirm('Supprimer cet article ?')){stock.splice(i,1);save()}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function makeAd(){
+let title=[aname.value,abrand.value,asize.value].filter(Boolean).join(' ');
+let result=title+'\n\nÉtat : '+condition.value+'\nCouleur : '+(color.value||'Non précisée')+'\n\n'+details.value+'\n\nEnvoi soigné et rapide.';
+adresult.textContent=result;
+}
+function calculate(){
+let p=(+csell.value||0)-(+cbuy.value||0)-(+fees.value||0);
+result.textContent='Bénéfice estimé : '+p.toFixed(2)+' €';
+}
+function copyText(id){
+let t=document.getElementById(id).textContent;
+if(!t){alert('Rien à copier.');return}
+if(navigator.clipboard){navigator.clipboard.writeText(t).then(()=>alert('Copié !')).catch(()=>alert(t))}
+else{alert('Sélectionne et copie le texte.')}
+}
+function makeTags(){
+let t=htitle.value.toLowerCase().trim();
+if(!t){alert('Écris un titre.');return}
+let words=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(x=>x.length>1);
+let base=[...new Set(words)];
+let templates=[
+['vetement','mode','style','look','occasion','tendance','seconde main','garde robe','tenue','casual','chic','confort','piece','collection','fashion','habillement','basique','moderne','vintage','quotidien'],
+['kleidung','mode','stil','outfit','trend','secondhand','garderobe','elegant','bequem','vintage'],
+['ropa','moda','estilo','conjunto','tendencia','segunda mano','armario','elegante','comodo','vintage'],
+['abbigliamento','moda','stile','completo','tendenza','secondamano','guardaroba','elegante','comodo','vintage'],
+['roupa','moda','estilo','conjunto','tendencia','segunda mao','guarda roupa','elegante','confortavel','vintage'],
+['kleding','mode','stijl','outfit','trend','tweedehands','kledingkast','elegant','comfortabel','vintage'],
+['clothing','fashion','style','outfit','trend','secondhand','wardrobe','elegant','comfortable','vintage']
+];
+let langs=templates.map((arr,i)=>arr.map(w=>'#'+w.replace(/\s/g,'')));
+let extras=base.map(w=>'#'+w);
+let all=[...extras,...langs.flat()];
+let unique=[...new Set(all)].slice(0,80);
+while(unique.length<80){
+let n=unique.length;
+let w=templates[n%7][n%templates[n%7].length].replace(/\s/g,'');
+let tag='#'+w+(n+1);
+if(!unique.includes(tag))unique.push(tag);
+}
+tagresult.textContent=unique.join(' ');
+}
+render();
+</script>
+</body>
+</html>
