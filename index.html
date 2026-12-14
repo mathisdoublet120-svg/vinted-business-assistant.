@@ -209,6 +209,32 @@ let tag='#'+w+(n+1);
 if(!unique.includes(tag))unique.push(tag);
 }
 tagresult.textContent=unique.join(' ');
+function makeTags(){
+let t=htitle.value.toLowerCase().trim();
+if(!t){alert('Écris un titre.');return}
+let words=t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').split(/[^a-z0-9]+/).filter(x=>x.length>1);
+let base=[...new Set(words)];
+let templates=[
+['vetement','mode','style','look','occasion','tendance','seconde main','garde robe','tenue','casual','chic','confort','piece','collection','fashion','habillement','basique','moderne','vintage','quotidien'],
+['kleidung','mode','stil','outfit','trend','secondhand','garderobe','elegant','bequem','vintage'],
+['ropa','moda','estilo','conjunto','tendencia','segunda mano','armario','elegante','comodo','vintage'],
+['abbigliamento','moda','stile','completo','tendenza','secondamano','guardaroba','elegante','comodo','vintage'],
+['roupa','moda','estilo','conjunto','tendencia','segunda mao','guarda roupa','elegante','confortavel','vintage'],
+['kleding','mode','stijl','outfit','trend','tweedehands','kledingkast','elegant','comfortabel','vintage'],
+['clothing','fashion','style','outfit','trend','secondhand','wardrobe','elegant','comfortable','vintage']
+];
+let langs=templates.map((arr,i)=>arr.map(w=>'#'+w.replace(/\s/g,'')));
+let extras=base.map(w=>'#'+w);
+let all=[...extras,...langs.flat()];
+let unique=[...new Set(all)].slice(0,80);
+while(unique.length<80){
+let n=unique.length;
+let w=templates[n%7][n%templates[n%7].length].replace(/\s/g,'');
+let tag='#'+w+(n+1);
+if(!unique.includes(tag))unique.push(tag);
+}
+tagresult.textContent=unique.join(' ');
+          }
 }
 render();
 </script>
